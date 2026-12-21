@@ -20,6 +20,7 @@
             pkgs.duckdb
             pkgs.bun
             pkgs.pnpm
+            pkgs.nodejs_24
           ];
         };
       }
