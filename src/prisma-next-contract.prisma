@@ -37,8 +37,8 @@ model Employee {
   first_name        String?
   title             String
   title_of_courtesy String
-  birth_date        DateTemporal
-  hire_date         DateTemporal
+  birth_date        Date
+  hire_date         Date
   address           String
   city              String
   postal_code       String
@@ -61,9 +61,9 @@ model Employee {
 
 model Order {
   id               Int       @id @default(autoincrement())
-  order_date       DateTemporal
-  required_date    DateTemporal
-  shipped_date     DateTemporal?
+  order_date       Date
+  required_date    Date
+  shipped_date     Date?
   ship_via         Int
   freight          Float
   ship_name        String

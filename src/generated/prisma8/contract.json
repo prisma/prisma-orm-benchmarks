@@ -276,7 +276,7 @@
               "birth_date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
@@ -311,7 +311,7 @@
               "hire_date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
@@ -505,14 +505,14 @@
               "order_date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
               "required_date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
@@ -561,7 +561,7 @@
               "shipped_date": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               }
@@ -1009,7 +1009,7 @@
                   "nullable": false
                 },
                 "birth_date": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": false
                 },
@@ -1034,7 +1034,7 @@
                   "nullable": true
                 },
                 "hire_date": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": false
                 },
@@ -1242,12 +1242,12 @@
                   "nullable": false
                 },
                 "order_date": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": false
                 },
                 "required_date": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": false
                 },
@@ -1282,7 +1282,7 @@
                   "nullable": false
                 },
                 "shipped_date": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": true
                 }
@@ -1514,7 +1514,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a396af611c0a750077d04698fe27498297275c1e5b71fff62e2f39d6756fb78f"
+    "storageHash": "9706591ea9b3129dcd7cdedd554d3a6d8167972951ec4fd214903b0de42e0f19"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

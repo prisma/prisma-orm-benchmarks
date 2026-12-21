@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a396af611c0a750077d04698fe27498297275c1e5b71fff62e2f39d6756fb78f'>;
+  StorageHashBase<'9706591ea9b3129dcd7cdedd554d3a6d8167972951ec4fd214903b0de42e0f19'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -535,7 +535,7 @@ type ContractBase = Omit<
                 };
                 readonly birth_date: {
                   readonly dataType: 'pg/date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -565,7 +565,7 @@ type ContractBase = Omit<
                 };
                 readonly hire_date: {
                   readonly dataType: 'pg/date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -755,13 +755,13 @@ type ContractBase = Omit<
                 };
                 readonly order_date: {
                   readonly dataType: 'pg/date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly required_date: {
                   readonly dataType: 'pg/date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -803,7 +803,7 @@ type ContractBase = Omit<
                 };
                 readonly shipped_date: {
                   readonly dataType: 'pg/date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -1181,7 +1181,7 @@ type ContractBase = Omit<
               };
               readonly birth_date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly city: {
                 readonly nullable: false;
@@ -1201,7 +1201,7 @@ type ContractBase = Omit<
               };
               readonly hire_date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly home_phone: {
                 readonly nullable: false;
@@ -1314,11 +1314,11 @@ type ContractBase = Omit<
               };
               readonly order_date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly required_date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly ship_city: {
                 readonly nullable: false;
@@ -1346,7 +1346,7 @@ type ContractBase = Omit<
               };
               readonly shipped_date: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
             };
             readonly relations: {

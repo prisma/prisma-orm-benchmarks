@@ -1,5 +1,3 @@
-import 'temporal-polyfill/full/global';
-
 import { serve } from '@hono/node-server';
 import postgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson } from '@prisma/orm-postgres/static';
