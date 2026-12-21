@@ -637,8 +637,12 @@
                 });
 
                 const xAxisMode = document.getElementById("xAxisSelect").value;
-                const labels = getDataRange(data[Object.keys(data)[0]]).map(
-                    (_, i) => (xAxisMode === "vus" ? getVUForSecond(i) : i),
+                const length = Math.max(
+                    0,
+                    ...datasets.map((dataset) => dataset.data.length),
+                );
+                const labels = Array.from({ length }, (_, i) =>
+                    xAxisMode === "vus" ? getVUForSecond(i) : i,
                 );
 
                 if (mainChart) {
