@@ -18,6 +18,8 @@
           packages = [
             pkgs.k6
             pkgs.duckdb
+            pkgs.bun
+            pkgs.pnpm
           ];
         };
       }
