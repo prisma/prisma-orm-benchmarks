@@ -22,8 +22,11 @@ combined into `data.json` and rendered by `visualization.html`.
 - [k6](https://k6.io/docs/get-started/installation/) — load generator
 - [DuckDB](https://duckdb.org/docs/installation/) — used by the
   result-preparation pipeline
-- Node.js ≥ 22.18 (required by Prisma 8; the project is developed against Node 24) and
-  [pnpm](https://pnpm.io/)
+
+  With Nix, `nix develop` (or direnv with the bundled `.envrc`) provides
+  k6, DuckDB, Node.js 26 and pnpm from `flake.nix`.
+- Node.js ≥ 22.18 (required by Prisma 8; the project is developed against
+  Node 26) and [pnpm](https://pnpm.io/)
 
 ## Setup
 
@@ -50,7 +53,11 @@ DATABASE_URL="postgres://postgres:postgres@localhost:5432/postgres"
 pnpm start:seed
 ```
 
-Dataset size is configured in `src/seed.ts` (`nano` | `micro`).
+Dataset size is configured in `src/seed.ts` (`nano` | `micro`). The data is
+generated from a fixed faker seed, so every seeded database holds identical
+rows. The seed applies the drizzle migrations, skips inserting when the
+database already holds that dataset, and otherwise truncates the tables and
+seeds them again.
 
 ### 3. Generate the shared request list
 
@@ -60,6 +67,22 @@ pnpm start:generate
 
 This writes `./data/requests.json` — the deterministic list of HTTP
 requests that k6 replays against every server.
+
+## Full local cycle
+
+```bash
+scripts/local-bench.sh            # all services
+scripts/local-bench.sh pg prisma8 # only these
+```
+
+Requires Node.js 26 and exits otherwise; run it inside `nix develop`.
+Starts PostgreSQL in Docker unless the `drizzle-benchmarks-pg2` container is
+already running, seeds it, and generates `data/requests.json` and the Prisma 7
+client when they are missing. Then, for each service in turn (default:
+`drizzle`, `pg`, `prisma7`, `prisma8`), it starts the server on Node.js,
+benchmarks it into `results/` and stops it. Finally it combines the results
+into `data.json` and serves the visualization at http://localhost:8080/.
+Docker, k6 and DuckDB must be available.
 
 ## Running each benchmark
 
@@ -133,12 +156,11 @@ After all the runs you want are in `results/`, merge them into a single
 pnpm tsx bench/prepare --folder results
 ```
 
-Then open `visualization.html` from any static file server in this
-directory, for example:
+Then serve the visualization:
 
 ```bash
-npx serve .
-# then open http://localhost:3000/visualization.html
+pnpm tsx bench/serve.ts
+# then open http://localhost:8080/
 ```
 
 The dashboard reads `data.json` and renders one series per implementation
