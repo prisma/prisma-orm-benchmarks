@@ -1,14 +1,9 @@
-import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { PrismaClient } from "./generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import cpuUsage from "./cpu-usage";
 import "dotenv/config";
-import pg from "pg";
-
-import cluster from "cluster";
-import os from "os";
-const numCPUs = os.cpus().length;
+import { serveCluster } from "./bun-cluster";
 
 // const pool = new pg.native!.Pool({ connectionString: process.env.DATABASE_URL, max: 8, min: 8 });
 const adapter = new PrismaPg({
@@ -216,22 +211,4 @@ app.get("/order-with-details-and-products", async (c) => {
   return c.json(result);
 });
 
-if (cluster.isPrimary) {
-  console.log(`Primary ${process.pid} is running`);
-
-  //Fork workers
-  for (let i = 0; i < numCPUs; i++) {
-    cluster.fork();
-  }
-
-  cluster.on("exit", (worker) => {
-    console.log(`worker ${worker.process.pid} died`);
-  });
-} else {
-  serve({
-    fetch: app.fetch,
-    port: 3001,
-  });
-
-  console.log(`Worker ${process.pid} started`);
-}
+serveCluster(3001, () => app.fetch);

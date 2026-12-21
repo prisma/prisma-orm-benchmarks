@@ -1,17 +1,13 @@
-import { serve } from '@hono/node-server';
-import cluster from 'cluster';
 import 'dotenv/config';
 import { asc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Hono } from 'hono';
-import os from 'os';
 import pg from 'pg';
+import { serveCluster } from './bun-cluster';
 import cpuUsage from './cpu-usage';
 import { relations } from './relations';
 import * as schema from './schema';
-import { customers, details, orders, products } from './schema';
-
-const numCPUs = os.cpus().length;
+import { details, orders } from './schema';
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, min: 10, max: 10 });
 const db = drizzle({ client: pool, relations, useJitMappers:true });
@@ -37,7 +33,7 @@ const p2 = db.query.customers
 const p3 = db.query.customers
   .findMany({
     where: {
-      RAW: sql`to_tsvector('english', ${customers.companyName}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
+      RAW: (t) => sql`to_tsvector('english', ${t.companyName}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
     },
   })
   .prepare('p3');
@@ -105,7 +101,7 @@ const p9 = db.query.products
 const p10 = db.query.products
   .findMany({
     where: {
-      RAW: sql`to_tsvector('english', ${products.name}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
+      RAW: (t) => sql`to_tsvector('english', ${t.name}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
     },
   })
   .prepare('p10');
@@ -246,21 +242,4 @@ app.get('/order-with-details-and-products', async (c) => {
   return c.json(result);
 });
 
-if (cluster.isPrimary) {
-  console.log(`Primary ${process.pid} is running`);
-
-  //Fork workers
-  for (let i = 0; i < numCPUs; i++) {
-    cluster.fork();
-  }
-
-  cluster.on('exit', (worker) => {
-    console.log(`worker ${worker.process.pid} died`);
-  });
-} else {
-  serve({
-    fetch: app.fetch,
-    port: 3000,
-  });
-  console.log(`Worker ${process.pid} started`);
-}
+serveCluster(3000, () => app.fetch);

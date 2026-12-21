@@ -1,0 +1,5 @@
+{
+  "name": "prisma7-benchmark-server",
+  "private": true,
+  "type": "module"
+}

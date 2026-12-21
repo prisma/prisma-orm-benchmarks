@@ -41,7 +41,7 @@ const main = async () => {
           AVG(core3) AS "core3",
           AVG(core4) AS "core4"
         FROM
-          read_csv('${folder}/cpu-usage-${testName}.csv')
+          read_csv('${folder}/cpu-usage-${testName}.csv', types = {'core1': 'DOUBLE', 'core2': 'DOUBLE', 'core3': 'DOUBLE', 'core4': 'DOUBLE'})
         GROUP BY time
         ORDER BY time ASC
       ), reqs_per_sec AS (

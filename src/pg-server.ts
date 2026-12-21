@@ -1,12 +1,8 @@
-import { serve } from '@hono/node-server';
-import cluster from 'cluster';
 import 'dotenv/config';
 import { Hono } from 'hono';
-import os from 'os';
 import pg from 'pg';
+import { serveCluster } from './bun-cluster';
 import cpuUsage from './cpu-usage';
-
-const numCPUs = os.cpus().length;
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -19,7 +15,7 @@ const pool = new pg.Pool({
 // per connection and reuses it for subsequent invocations.
 //
 // Column selection / aliasing / join shape mirrors the prisma-next baseline
-// (./prisma-next-server-node.mts) so the over-the-wire response shape is
+// (./prisma8-server.mts) so the over-the-wire response shape is
 // identical: snake_case columns, flat LEFT JOINs (no JSON aggregation),
 // and the same "_id_r" / "_id_s" / "_id_p" collision renames on duplicate
 // `id` columns from joined tables.
@@ -435,20 +431,4 @@ app.get('/order-with-details-and-products', async (c) => {
   return c.json(rows);
 });
 
-if (cluster.isPrimary) {
-  console.log(`Primary ${process.pid} is running`);
-
-  for (let i = 0; i < numCPUs; i++) {
-    cluster.fork();
-  }
-
-  cluster.on('exit', (worker) => {
-    console.log(`worker ${worker.process.pid} died`);
-  });
-} else {
-  serve({
-    fetch: app.fetch,
-    port: 3003,
-  });
-  console.log(`Worker ${process.pid} started on port 3003`);
-}
+serveCluster(3003, () => app.fetch);

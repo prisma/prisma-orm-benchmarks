@@ -1,18 +1,14 @@
-import { serve } from '@hono/node-server';
 import postgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson } from '@prisma/orm-postgres/static';
-import cluster from 'cluster';
 import 'dotenv/config';
 import { Hono } from 'hono';
-import os from 'os';
 import pg from 'pg';
+import { serveCluster } from './bun-cluster.js';
 import cpuUsage from './cpu-usage.js';
 import type { Contract } from './generated/prisma8/contract.js';
 import contractJson from './generated/prisma8/contract.json' with { type: 'json' };
 
 export const contract = contractFromJson<Contract>(contractJson);
-
-const numCPUs = os.cpus().length;
 
 const customerColumns = [
   'id',
@@ -409,18 +405,7 @@ async function main() {
     return c.json(result);
   });
 
-  serve({ fetch: app.fetch, port: 3002 });
-  console.log(`Worker ${process.pid} started`);
+  return app.fetch;
 }
 
-if (cluster.isPrimary) {
-  console.log(`Primary ${process.pid} is running`);
-  for (let i = 0; i < numCPUs; i++) {
-    cluster.fork();
-  }
-  cluster.on('exit', (worker) => {
-    console.log(`worker ${worker.process.pid} died`);
-  });
-} else {
-  await main();
-}
+await serveCluster(3002, main);

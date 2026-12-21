@@ -1,0 +1,5 @@
+{
+  "name": "drizzle-benchmark-server",
+  "private": true,
+  "type": "module"
+}

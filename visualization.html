@@ -553,9 +553,12 @@
                 if (!implData) return [];
 
                 if (metric === "cpu") {
-                    return implData.map(
-                        (d) => (d.core1 + d.core2 + d.core3 + d.core4) / 4,
-                    );
+                    return implData.map((d) => {
+                        const cores = [d.core1, d.core2, d.core3, d.core4].filter(
+                            (core) => core !== null && core !== undefined,
+                        );
+                        return cores.reduce((sum, core) => sum + core, 0) / cores.length;
+                    });
                 }
                 return implData.map((d) => d[metric]);
             }
