@@ -54,8 +54,16 @@ const quantityPerUnit = [
 ];
 const discounts = [0.05, 0.15, 0.2, 0.25];
 
+const FAKER_SEED = 20230813;
+const FAKER_REF_DATE = new Date("2024-01-01T00:00:00Z");
+
+const resetFaker = () => {
+  faker.seed(FAKER_SEED);
+  faker.setDefaultRefDate(FAKER_REF_DATE);
+};
+
 const getRandomInt = (from: number, to: number): number => {
-  return Math.round(Math.random() * (to - from) + from);
+  return faker.number.int({ min: from, max: to });
 };
 
 const randFromArray = faker.helpers.arrayElement;
@@ -75,7 +83,7 @@ const weightedRandom = <T>(
   const cdf = pmf.map((it) => mapFn(it));
   // [0.6, 0.7, 0.9...]
   return () => {
-    const rand = Math.random();
+    const rand = faker.number.float();
     for (let i = 0; i < cdf.length; i++) {
       if (cdf[i] >= rand) {
         const item = config[i];
@@ -116,6 +124,21 @@ async function main(size: keyof typeof sizes) {
     const migrationsClient = postgres(process.env.DATABASE_URL!, { max: 1 });
     const migrationDB: PostgresJsDatabase = drizzle({ client: migrationsClient });
     await migrate(migrationDB, { migrationsFolder: "drizzle" });
+
+    resetFaker();
+    const expectedFirstCompany = faker.company.name();
+    resetFaker();
+
+    const [{ count }] = await client<{ count: number }[]>`select count(*)::int as count from customers`;
+    const [first] = await client<{ company_name: string }[]>`select company_name from customers where id = 1`;
+    if (count === config.customers && first?.company_name === expectedFirstCompany) {
+      console.log(`customers already holds the seeded ${size} dataset, skipping seed`);
+      process.exit(0);
+    }
+    if (count > 0) {
+      console.log("existing data differs from the seeded dataset, truncating");
+      await client`truncate order_details, orders, products, suppliers, employees, customers restart identity cascade`;
+    }
 
     console.log("seeding customers...");
     let customerModels: CustomerInsert[] = [];
@@ -303,6 +326,7 @@ async function main(size: keyof typeof sizes) {
     process.exit(0);
   } catch (err: any) {
     console.log("FATAL ERROR:", err);
+    process.exit(1);
   }
 }
 
