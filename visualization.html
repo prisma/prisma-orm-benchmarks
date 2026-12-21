@@ -458,15 +458,12 @@
         </div>
 
         <script>
-            // Color scheme for different implementations.
-            // NOTE: drizzle is temporarily disabled from the visualization.
-            // Re-enable by uncommenting the entry below.
-            const colors = {
-                // drizzle: {
-                //     bg: "rgba(255, 206, 86, 0.2)",
-                //     border: "#ffce56",
-                //     name: "Drizzle",
-                // },
+            const knownSeries = {
+                drizzle: {
+                    bg: "rgba(255, 206, 86, 0.2)",
+                    border: "#ffce56",
+                    name: "Drizzle",
+                },
                 pg: {
                     bg: "rgba(72, 207, 173, 0.2)",
                     border: "#48cfad",
@@ -484,17 +481,41 @@
                 },
             };
 
+            const fallbackColors = [
+                ["rgba(54, 162, 235, 0.2)", "#36a2eb"],
+                ["rgba(255, 159, 64, 0.2)", "#ff9f40"],
+                ["rgba(201, 203, 207, 0.2)", "#c9cbcf"],
+                ["rgba(102, 187, 106, 0.2)", "#66bb6a"],
+            ];
+
+            function seriesFor(data) {
+                let fallback = 0;
+                return Object.fromEntries(
+                    Object.keys(data)
+                        .filter((impl) => data[impl].length > 0)
+                        .map((impl) => {
+                            if (knownSeries[impl]) return [impl, knownSeries[impl]];
+                            const [bg, border] =
+                                fallbackColors[fallback++ % fallbackColors.length];
+                            return [impl, { bg, border, name: impl }];
+                        }),
+                );
+            }
+
+            let colors = {};
             let data = null;
             let mainChart = null;
             let comparisonChart = null;
             let distributionChart = null;
-            let activeDatasets = new Set(Object.keys(colors));
+            let activeDatasets = new Set();
 
             // Load data
             async function loadData() {
                 try {
                     const response = await fetch("data.json");
                     data = await response.json();
+                    colors = seriesFor(data);
+                    activeDatasets = new Set(Object.keys(colors));
                     initializeCharts();
                     updateStats();
                     createLegend();
