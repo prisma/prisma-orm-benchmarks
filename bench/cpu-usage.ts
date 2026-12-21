@@ -58,22 +58,12 @@ setInterval(() => {
   withRetries(() => fetch(`${host}/stats`))
     .then((res) => res.json() as Promise<number[]>)
     .then((data) => {
-      const [core1, core2, core3, core4] = data;
-
-      if (
-        core1 === undefined ||
-        core2 === undefined ||
-        core3 === undefined ||
-        core4 === undefined ||
-        core1 === null ||
-        core2 === null ||
-        core3 === null ||
-        core4 === null
-      ) {
+      if (data.length === 0 || data.some((core) => core === null)) {
         return;
       }
 
-      fs.appendFileSync(filename, `${core1},${core2},${core3},${core4},${new Date().getTime()}\n`);
+      const cores = [0, 1, 2, 3].map((i) => data[i] ?? '');
+      fs.appendFileSync(filename, `${cores.join(',')},${new Date().getTime()}\n`);
     })
     .catch(() => {});
 }, 200);
