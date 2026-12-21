@@ -107,12 +107,7 @@ async function main() {
   const psSearchCustomer = await db.prepare({ term: 'pg/text@1' }, (params) =>
     db.sql.public.customers
       .select(...customerColumns)
-      .where(
-        (f, fns) =>
-          fns.raw`to_tsvector('english', ${f.company_name}) @@ to_tsquery('english', ${params.term})`.returns(
-            'pg/bool@1',
-          ),
-      )
+      .where((f, fns) => fns.fullTextMatches(f.company_name, fns.toTsquery(params.term)))
       .build(),
   );
 
@@ -232,12 +227,7 @@ async function main() {
   const psSearchProduct = await db.prepare({ term: 'pg/text@1' }, (params) =>
     db.sql.public.products
       .select(...productColumns)
-      .where(
-        (f, fns) =>
-          fns.raw`to_tsvector('english', ${f.name}) @@ to_tsquery('english', ${params.term})`.returns(
-            'pg/bool@1',
-          ),
-      )
+      .where((f, fns) => fns.fullTextMatches(f.name, fns.toTsquery(params.term)))
       .build(),
   );
 
@@ -254,12 +244,10 @@ async function main() {
           ship_name: f.orders.ship_name,
           ship_city: f.orders.ship_city,
           ship_country: f.orders.ship_country,
-          productsCount: fns.raw`(${fns.count(f.order_details.product_id)})::int`.returns(
-            'pg/int4@1',
-          ),
-          quantitySum: fns.raw`(${fns.sum(f.order_details.quantity)})::int`.returns('pg/int4@1'),
+          productsCount: fns.count(f.order_details.product_id),
+          quantitySum: fns.sum(f.order_details.quantity),
           totalPrice:
-            fns.raw`(${fns.sum(fns.raw`${f.order_details.quantity} * ${f.order_details.unit_price}`.returns('pg/float8@1'))})::real`.returns(
+            fns.raw`sum(${f.order_details.quantity} * ${f.order_details.unit_price})::real`.returns(
               'pg/float4@1',
             ),
         }))
@@ -281,12 +269,10 @@ async function main() {
         ship_name: f.orders.ship_name,
         ship_city: f.orders.ship_city,
         ship_country: f.orders.ship_country,
-        productsCount: fns.raw`(${fns.count(f.order_details.product_id)})::int`.returns(
-          'pg/int4@1',
-        ),
-        quantitySum: fns.raw`(${fns.sum(f.order_details.quantity)})::int`.returns('pg/int4@1'),
+        productsCount: fns.count(f.order_details.product_id),
+        quantitySum: fns.sum(f.order_details.quantity),
         totalPrice:
-          fns.raw`(${fns.sum(fns.raw`${f.order_details.quantity} * ${f.order_details.unit_price}`.returns('pg/float8@1'))})::real`.returns(
+          fns.raw`sum(${f.order_details.quantity} * ${f.order_details.unit_price})::real`.returns(
             'pg/float4@1',
           ),
       }))
