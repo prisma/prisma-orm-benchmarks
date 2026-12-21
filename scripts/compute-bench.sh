@@ -28,18 +28,10 @@ service_url() {
   ' "$deployed" "orm-benchmarks.$1"
 }
 
-result_name() {
-  case "$1" in
-    prisma8) echo prisma-next ;;
-    *) echo "$1" ;;
-  esac
-}
-
 mkdir -p "$folder"
 
 for service in "${services[@]}"; do
   url=$(service_url "$service")
-  name=$(result_name "$service")
 
   echo "==> Waking $service ($url)"
   for _ in $(seq 1 60); do
@@ -47,8 +39,8 @@ for service in "${services[@]}"; do
     sleep 1
   done
 
-  echo "==> Benchmarking $service as $name"
-  pnpm tsx bench/index --host "$url" --name "$name" --folder "$folder"
+  echo "==> Benchmarking $service"
+  pnpm tsx bench/index --host "$url" --name "$service" --folder "$folder"
 done
 
 echo "==> Combining results from $folder into data.json"

@@ -14,7 +14,7 @@ const pool = new pg.Pool({
 // support: when `name` is set, PostgreSQL parses and plans the statement once
 // per connection and reuses it for subsequent invocations.
 //
-// Column selection / aliasing / join shape mirrors the prisma-next baseline
+// Column selection / aliasing / join shape mirrors the Prisma 8 baseline
 // (./prisma8-server.mts) so the over-the-wire response shape is
 // identical: snake_case columns, flat LEFT JOINs (no JSON aggregation),
 // and the same "_id_r" / "_id_s" / "_id_p" collision renames on duplicate
@@ -306,7 +306,7 @@ const Q_ORDER_WITH_DETAILS = {
 };
 
 // p13: order with all its details and each detail's product (flat LEFT JOIN,
-// Cartesian-style — one row per (order, detail) pair, matching prisma-next)
+// Cartesian-style — one row per (order, detail) pair, matching Prisma 8)
 const Q_ORDER_WITH_DETAILS_AND_PRODUCTS = {
   name: 'p13',
   text: `

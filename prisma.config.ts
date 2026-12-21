@@ -15,7 +15,7 @@ const bunService = (name: string, prebuild?: string) => ({
 
 export default definePrismaConfig({
   orm: definePostgresConfig({
-    contract: 'src/prisma-next-contract.prisma',
+    contract: 'src/prisma8-contract.prisma',
     output: 'src/generated/prisma8',
     db: {
       connection: process.env['DATABASE_URL'],
