@@ -9,7 +9,7 @@ import pg from 'pg';
 import cpuUsage from './cpu-usage';
 import { relations } from './relations';
 import * as schema from './schema';
-import { customers, details, orders, products } from './schema';
+import { details, orders } from './schema';
 
 const numCPUs = os.cpus().length;
 
@@ -37,7 +37,7 @@ const p2 = db.query.customers
 const p3 = db.query.customers
   .findMany({
     where: {
-      RAW: sql`to_tsvector('english', ${customers.companyName}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
+      RAW: (t) => sql`to_tsvector('english', ${t.companyName}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
     },
   })
   .prepare('p3');
@@ -105,7 +105,7 @@ const p9 = db.query.products
 const p10 = db.query.products
   .findMany({
     where: {
-      RAW: sql`to_tsvector('english', ${products.name}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
+      RAW: (t) => sql`to_tsvector('english', ${t.name}) @@ to_tsquery('english', ${sql.placeholder('term')})`,
     },
   })
   .prepare('p10');
