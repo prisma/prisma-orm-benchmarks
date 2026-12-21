@@ -1,3 +1,5 @@
+// use prisma-8
+
 // Prisma 8 contract for the Northwind-style benchmark schema.
 //
 // Field names mirror the snake_case column names of the existing tables so the
@@ -5,6 +7,11 @@
 // same shape as the hand-written TS contract this replaces. Relation fields are
 // declared because PSL requires both sides of every `@relation`, but we don't
 // rely on them in the prepared queries (which use explicit JOINs).
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
 
 model Customer {
   id            Int     @id @default(autoincrement())

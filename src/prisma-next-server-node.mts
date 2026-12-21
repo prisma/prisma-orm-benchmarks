@@ -1,7 +1,6 @@
-import 'temporal-polyfill/full/global';
-
 import { serve } from '@hono/node-server';
 import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
 import cluster from 'cluster';
 import 'dotenv/config';
 import { Hono } from 'hono';
@@ -10,6 +9,8 @@ import pg from 'pg';
 import cpuUsage from './cpu-usage.js';
 import type { Contract } from './generated/prisma8/contract.js';
 import contractJson from './generated/prisma8/contract.json' with { type: 'json' };
+
+export const contract = contractFromJson<Contract>(contractJson);
 
 const numCPUs = os.cpus().length;
 
@@ -77,17 +78,17 @@ async function main() {
     max: 10,
   });
 
-  const db = postgres<Contract>({
-    contractJson,
+  const db = postgres({
+    contract,
     binding: { kind: 'pgPool', pool },
-    verifyMarker: 'onFirstUse',
+    verifyContractSignature: 'onFirstUse',
   });
   const runtime = db.runtime();
 
   const psCustomers = await db.prepare(
     { limit: 'pg/int4@1', offset: 'pg/int4@1' },
-    (sql, params) =>
-      sql.public.customers
+    (params) =>
+      db.sql.public.customers
         .select(...customerColumns)
         .orderBy('id')
         .limit(params.limit)
@@ -95,30 +96,25 @@ async function main() {
         .build(),
   );
 
-  const psCustomerById = await db.prepare({ id: 'pg/int4@1' }, (sql, params) =>
-    sql.public.customers
+  const psCustomerById = await db.prepare({ id: 'pg/int4@1' }, (params) =>
+    db.sql.public.customers
       .select(...customerColumns)
       .where((f, fns) => fns.eq(f.id, params.id))
       .limit(1)
       .build(),
   );
 
-  const psSearchCustomer = await db.prepare({ term: 'pg/text@1' }, (sql, params) =>
-    sql.public.customers
+  const psSearchCustomer = await db.prepare({ term: 'pg/text@1' }, (params) =>
+    db.sql.public.customers
       .select(...customerColumns)
-      .where(
-        (f, fns) =>
-          fns.raw`to_tsvector('english', ${f.company_name}) @@ to_tsquery('english', ${params.term})`.returns(
-            'pg/bool@1',
-          ),
-      )
+      .where((f, fns) => fns.fullTextMatches(f.company_name, fns.toTsquery(params.term)))
       .build(),
   );
 
   const psEmployees = await db.prepare(
     { limit: 'pg/int4@1', offset: 'pg/int4@1' },
-    (sql, params) =>
-      sql.public.employees
+    (params) =>
+      db.sql.public.employees
         .select(...employeeColumns)
         .orderBy('id')
         .limit(params.limit)
@@ -126,10 +122,10 @@ async function main() {
         .build(),
   );
 
-  const psEmployeeWithRecipient = await db.prepare({ id: 'pg/int4@1' }, (sql, params) =>
-    sql.public.employees
+  const psEmployeeWithRecipient = await db.prepare({ id: 'pg/int4@1' }, (params) =>
+    db.sql.public.employees
       .as('e')
-      .outerLeftJoin(sql.public.employees.as('r'), (f, fns) =>
+      .outerLeftJoin(db.sql.public.employees.as('r'), (f, fns) =>
         fns.eq(f.e.recipient_id, f.r.id),
       )
       .select((f) => ({
@@ -170,8 +166,8 @@ async function main() {
 
   const psSuppliers = await db.prepare(
     { limit: 'pg/int4@1', offset: 'pg/int4@1' },
-    (sql, params) =>
-      sql.public.suppliers
+    (params) =>
+      db.sql.public.suppliers
         .select(...supplierColumns)
         .orderBy('id')
         .limit(params.limit)
@@ -179,8 +175,8 @@ async function main() {
         .build(),
   );
 
-  const psSupplierById = await db.prepare({ id: 'pg/int4@1' }, (sql, params) =>
-    sql.public.suppliers
+  const psSupplierById = await db.prepare({ id: 'pg/int4@1' }, (params) =>
+    db.sql.public.suppliers
       .select(...supplierColumns)
       .where((f, fns) => fns.eq(f.id, params.id))
       .limit(1)
@@ -189,8 +185,8 @@ async function main() {
 
   const psProducts = await db.prepare(
     { limit: 'pg/int4@1', offset: 'pg/int4@1' },
-    (sql, params) =>
-      sql.public.products
+    (params) =>
+      db.sql.public.products
         .select(...productColumns)
         .orderBy('id')
         .limit(params.limit)
@@ -198,9 +194,9 @@ async function main() {
         .build(),
   );
 
-  const psProductWithSupplier = await db.prepare({ id: 'pg/int4@1' }, (sql, params) =>
-    sql.public.products
-      .outerLeftJoin(sql.public.suppliers, (f, fns) =>
+  const psProductWithSupplier = await db.prepare({ id: 'pg/int4@1' }, (params) =>
+    db.sql.public.products
+      .outerLeftJoin(db.sql.public.suppliers, (f, fns) =>
         fns.eq(f.products.supplier_id, f.suppliers.id),
       )
       .select((f) => ({
@@ -228,23 +224,18 @@ async function main() {
       .build(),
   );
 
-  const psSearchProduct = await db.prepare({ term: 'pg/text@1' }, (sql, params) =>
-    sql.public.products
+  const psSearchProduct = await db.prepare({ term: 'pg/text@1' }, (params) =>
+    db.sql.public.products
       .select(...productColumns)
-      .where(
-        (f, fns) =>
-          fns.raw`to_tsvector('english', ${f.name}) @@ to_tsquery('english', ${params.term})`.returns(
-            'pg/bool@1',
-          ),
-      )
+      .where((f, fns) => fns.fullTextMatches(f.name, fns.toTsquery(params.term)))
       .build(),
   );
 
   const psOrdersWithDetails = await db.prepare(
     { limit: 'pg/int4@1', offset: 'pg/int4@1' },
-    (sql, params) =>
-      sql.public.orders
-        .outerLeftJoin(sql.public.order_details, (f, fns) =>
+    (params) =>
+      db.sql.public.orders
+        .outerLeftJoin(db.sql.public.order_details, (f, fns) =>
           fns.eq(f.orders.id, f.order_details.order_id),
         )
         .select((f, fns) => ({
@@ -253,12 +244,10 @@ async function main() {
           ship_name: f.orders.ship_name,
           ship_city: f.orders.ship_city,
           ship_country: f.orders.ship_country,
-          productsCount: fns.raw`(${fns.count(f.order_details.product_id)})::int`.returns(
-            'pg/int4@1',
-          ),
-          quantitySum: fns.raw`(${fns.sum(f.order_details.quantity)})::int`.returns('pg/int4@1'),
+          productsCount: fns.count(f.order_details.product_id),
+          quantitySum: fns.sum(f.order_details.quantity),
           totalPrice:
-            fns.raw`(${fns.sum(fns.raw`${f.order_details.quantity} * ${f.order_details.unit_price}`.returns('pg/float8@1'))})::real`.returns(
+            fns.raw`sum(${f.order_details.quantity} * ${f.order_details.unit_price})::real`.returns(
               'pg/float4@1',
             ),
         }))
@@ -269,9 +258,9 @@ async function main() {
         .build(),
   );
 
-  const psOrderWithDetails = await db.prepare({ id: 'pg/int4@1' }, (sql, params) =>
-    sql.public.orders
-      .outerLeftJoin(sql.public.order_details, (f, fns) =>
+  const psOrderWithDetails = await db.prepare({ id: 'pg/int4@1' }, (params) =>
+    db.sql.public.orders
+      .outerLeftJoin(db.sql.public.order_details, (f, fns) =>
         fns.eq(f.orders.id, f.order_details.order_id),
       )
       .select((f, fns) => ({
@@ -280,12 +269,10 @@ async function main() {
         ship_name: f.orders.ship_name,
         ship_city: f.orders.ship_city,
         ship_country: f.orders.ship_country,
-        productsCount: fns.raw`(${fns.count(f.order_details.product_id)})::int`.returns(
-          'pg/int4@1',
-        ),
-        quantitySum: fns.raw`(${fns.sum(f.order_details.quantity)})::int`.returns('pg/int4@1'),
+        productsCount: fns.count(f.order_details.product_id),
+        quantitySum: fns.sum(f.order_details.quantity),
         totalPrice:
-          fns.raw`(${fns.sum(fns.raw`${f.order_details.quantity} * ${f.order_details.unit_price}`.returns('pg/float8@1'))})::real`.returns(
+          fns.raw`sum(${f.order_details.quantity} * ${f.order_details.unit_price})::real`.returns(
             'pg/float4@1',
           ),
       }))
@@ -295,12 +282,12 @@ async function main() {
       .build(),
   );
 
-  const psOrderWithDetailsAndProducts = await db.prepare({ id: 'pg/int4@1' }, (sql, params) =>
-    sql.public.orders
-      .outerLeftJoin(sql.public.order_details, (f, fns) =>
+  const psOrderWithDetailsAndProducts = await db.prepare({ id: 'pg/int4@1' }, (params) =>
+    db.sql.public.orders
+      .outerLeftJoin(db.sql.public.order_details, (f, fns) =>
         fns.eq(f.orders.id, f.order_details.order_id),
       )
-      .outerLeftJoin(sql.public.products, (f, fns) =>
+      .outerLeftJoin(db.sql.public.products, (f, fns) =>
         fns.eq(f.order_details.product_id, f.products.id),
       )
       .select((f) => ({
