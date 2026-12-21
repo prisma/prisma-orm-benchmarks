@@ -7,3 +7,4 @@ tmp
 src/generated/prisma
 .claude/settings.local.json
 .claude/skills
+.direnv
