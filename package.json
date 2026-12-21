@@ -11,10 +11,10 @@
     "start:generate": "tsx ./src/generate.ts",
     "prepare:prisma": "prisma7 generate --schema src/schema.prisma",
     "prepare:prisma:sqlite": "prisma7 generate --schema src/sqlite/schema.prisma",
-    "prepare:prisma-next": "prisma contract emit",
+    "prepare:prisma8": "prisma contract emit",
     "start:prisma": "tsx ./src/prisma-server-node.ts",
     "start:drizzle": "tsx ./src/drizzle-server-node.ts",
-    "start:prisma-next": "tsx ./src/prisma-next-server-node.mts",
+    "start:prisma8": "tsx ./src/prisma8-server-node.mts",
     "start:pg": "tsx ./src/pg-server-node.ts"
   },
   "keywords": [],

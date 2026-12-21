@@ -76,11 +76,11 @@ to benchmark, repeat the following loop:
 
 ```bash
 # Server (one-time contract codegen, then start)
-pnpm prepare:prisma-next
-pnpm start:prisma-next
+pnpm prepare:prisma8
+pnpm start:prisma8
 
 # Benchmark
-pnpm tsx bench/index --host http://<host>:3002 --name prisma-next --folder results
+pnpm tsx bench/index --host http://<host>:3002 --name prisma8 --folder results
 ```
 
 ### Prisma 7 — port 3001
@@ -116,7 +116,7 @@ pnpm tsx bench/index --host http://<host>:3003 --name pg --folder results
 
 > The `--name` argument is the key used in `data.json` and in
 > `visualization.html`. Use exactly `drizzle`, `pg`, `prisma7`, or
-> `prisma-next` if you want runs to show up in the bundled dashboard.
+> `prisma8` if you want runs to show up in the bundled dashboard.
 
 Each run takes ~10 minutes (k6 ramps from 200 → 3000 VUs across the stages
 defined in `bench/bench.js`) and produces two files in `results/`:
