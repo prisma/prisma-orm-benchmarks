@@ -12,3 +12,4 @@ src/generated/prisma
 .alchemy
 results-compute
 .direnv
+results-static

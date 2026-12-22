@@ -7,7 +7,7 @@ import { parseArgs } from 'util';
 // const host = `http://192.168.31.144:3002`; // go
 
 const {
-  values: { host, name, folder },
+  values: { host, name, folder, script },
 } = parseArgs({
   args: process.argv,
   options: {
@@ -20,6 +20,10 @@ const {
     folder: {
       type: 'string',
       default: 'results',
+    },
+    script: {
+      type: 'string',
+      default: 'bench/bench.js',
     },
   },
   strict: true,
@@ -44,7 +48,7 @@ const { result } = concurrently(
   [
     { command: `tsx bench/cpu-usage.ts --host ${host} --name ${name} --folder ${folder}`, name: 'cpu-usage' },
     {
-      command: `sleep 1 && k6 run -e HOST=${host} bench/bench.js --out csv=${folder}/${name}.csv && duckdb :memory: "COPY (SELECT * FROM '${folder}/${name}.csv') TO '${folder}/${name}.parquet' (FORMAT 'parquet');" && rm ${folder}/${name}.csv`,
+      command: `sleep 1 && k6 run -e HOST=${host} ${script} --out csv=${folder}/${name}.csv && duckdb :memory: "COPY (SELECT * FROM '${folder}/${name}.csv') TO '${folder}/${name}.parquet' (FORMAT 'parquet');" && rm ${folder}/${name}.csv`,
       name: 'bench',
     },
   ],

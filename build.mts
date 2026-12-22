@@ -5,6 +5,7 @@ const services = {
   pg: 'src/pg-server.ts',
   prisma7: 'src/prisma7-server.ts',
   prisma8: 'src/prisma8-server.mts',
+  static: 'src/static-server.ts',
 } as const;
 
 type ServiceName = keyof typeof services;
