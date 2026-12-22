@@ -31,6 +31,16 @@ const main = async () => {
 
   const data: Record<string, any[]> = {};
   for (const testName of files) {
+    const cpuFile = `${folder}/cpu-usage-${testName}.csv`;
+    const hasCpuSamples =
+      fs.existsSync(cpuFile) && fs.readFileSync(cpuFile, 'utf8').trim().split('\n').length > 1;
+    if (!hasCpuSamples) {
+      console.warn(`No CPU samples in ${cpuFile}; the CPU columns of ${testName} stay empty`);
+    }
+    const cpuSource = hasCpuSamples
+      ? `read_csv('${cpuFile}', types = {'core1': 'DOUBLE', 'core2': 'DOUBLE', 'core3': 'DOUBLE', 'core4': 'DOUBLE'})`
+      : `(SELECT NULL::BIGINT AS timestamp, NULL::DOUBLE AS core1, NULL::DOUBLE AS core2, NULL::DOUBLE AS core3, NULL::DOUBLE AS core4 WHERE false)`;
+
     const result = await connection.run(
       `
       WITH cpu_usage AS (
@@ -41,7 +51,7 @@ const main = async () => {
           AVG(core3) AS "core3",
           AVG(core4) AS "core4"
         FROM
-          read_csv('${folder}/cpu-usage-${testName}.csv', types = {'core1': 'DOUBLE', 'core2': 'DOUBLE', 'core3': 'DOUBLE', 'core4': 'DOUBLE'})
+          ${cpuSource}
         GROUP BY time
         ORDER BY time ASC
       ), reqs_per_sec AS (
@@ -75,7 +85,7 @@ const main = async () => {
         GROUP BY time
       )
       SELECT
-        cpu_usage.time,
+        reqs_per_sec.time,
         cpu_usage.core1,
         cpu_usage.core2,
         cpu_usage.core3,
@@ -87,11 +97,11 @@ const main = async () => {
         req_duration.latency_99,
         req_duration.latency_average
       FROM
-        cpu_usage
-      JOIN reqs_per_sec ON epoch_ms(cpu_usage.time) = epoch_ms(reqs_per_sec.time)
-      JOIN fail_reqs_per_sec ON epoch_ms(cpu_usage.time) = epoch_ms(fail_reqs_per_sec.time)
-      JOIN req_duration ON epoch_ms(cpu_usage.time) = epoch_ms(req_duration.time)
-      ORDER BY cpu_usage.time ASC;
+        reqs_per_sec
+      LEFT JOIN cpu_usage ON epoch_ms(cpu_usage.time) = epoch_ms(reqs_per_sec.time)
+      LEFT JOIN fail_reqs_per_sec ON epoch_ms(fail_reqs_per_sec.time) = epoch_ms(reqs_per_sec.time)
+      LEFT JOIN req_duration ON epoch_ms(req_duration.time) = epoch_ms(reqs_per_sec.time)
+      ORDER BY reqs_per_sec.time ASC;
     `,
     );
 

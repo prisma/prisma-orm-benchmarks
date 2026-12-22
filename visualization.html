@@ -578,7 +578,9 @@
                         const cores = [d.core1, d.core2, d.core3, d.core4].filter(
                             (core) => core !== null && core !== undefined,
                         );
-                        return cores.reduce((sum, core) => sum + core, 0) / cores.length;
+                        return cores.length > 0
+                            ? cores.reduce((sum, core) => sum + core, 0) / cores.length
+                            : null;
                     });
                 }
                 return implData.map((d) => d[metric]);
